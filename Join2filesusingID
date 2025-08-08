@@ -1,0 +1,46 @@
+import pandas as pd
+
+def check_idno_and_print(file1_path, file2_path, id_column='idno'):
+    try:
+        # Read the Excel files
+        df1 = pd.read_excel(file1_path)
+        df2 = pd.read_excel(file2_path)
+        
+        # Check if the ID column exists in both files
+        if id_column not in df1.columns or id_column not in df2.columns:
+            print(f"Error: Column '{id_column}' not found in one or both files.")
+            return
+        
+        # Get the ID numbers from both files
+        idnos_file1 = df1[id_column]
+        idnos_file2 = df2[id_column]
+        
+        # Find matching ID numbers
+        matching_idnos = idnos_file1[idnos_file1.isin(idnos_file2)]
+        
+        if matching_idnos.empty:
+            print("No matching ID numbers found between the two files.")
+            return
+        
+        # Filter the first DataFrame to include only rows with matching ID numbers
+        matching_rows = df1[df1[id_column].isin(matching_idnos)]
+        
+        # Print the matching rows with all columns
+        print("\nMatching records from the first file:")
+        print(matching_rows.to_string(index=False))
+        
+        # Optionally, save the matching rows to a new Excel file
+        output_file = "matching_idno_records.xlsx"
+        matching_rows.to_excel(output_file, index=False)
+        print(f"\nMatching records saved to '{output_file}'")
+        
+    except Exception as e:
+        print(f"An error occurred: {str(e)}")
+
+if __name__ == "__main__":
+    # Specify the paths to the two Excel files
+    file1_path = "path/to/first/file.xlsx"  # Replace with the path to the first Excel file
+    file2_path = "path/to/second/file.xlsx" # Replace with the path to the second Excel file
+    
+    # Call the function to check ID numbers and print matching data
+    check_idno_and_print(file1_path, file2_path)
