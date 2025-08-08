@@ -1,0 +1,38 @@
+import pandas as pd
+import os
+import glob
+
+def merge_excel_files(input_folder, output_file):
+    try:
+        # Get list of all Excel files in the input folder
+        excel_files = glob.glob(os.path.join(input_folder, "*.xlsx"))
+        
+        if not excel_files:
+            print("No Excel files found in the specified folder.")
+            return
+        
+        # List to store individual DataFrames
+        dfs = []
+        
+        # Read each Excel file and append to the list
+        for file in excel_files:
+            print(f"Processing: {file}")
+            df = pd.read_excel(file)
+            dfs.append(df)
+        
+        # Concatenate all DataFrames
+        merged_df = pd.concat(dfs, ignore_index=True)
+        
+        # Save the merged DataFrame to a new Excel file
+        merged_df.to_excel(output_file, index=False)
+        print(f"Successfully merged {len(excel_files)} files into {output_file}")
+        
+    except Exception as e:
+        print(f"An error occurred: {str(e)}")
+
+if __name__ == "__main__":
+    # Specify the folder containing Excel files and the output file path
+    input_folder = "path/to/your/excel/files"  # Replace with your folder path
+    output_file = "merged_output.xlsx"         # Replace with desired output file name
+    
+    merge_excel_files(input_folder, output_file)
